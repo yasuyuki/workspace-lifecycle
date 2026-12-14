@@ -54,7 +54,7 @@ Sync commit: the last commit that changed this skill folder, as `sync` above fin
 
 ## Run
 
-Requirements: Python 3.14, a Java runtime, and `tla2tools.jar` from TLA+ v1.7.4 (`https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar`, SHA-256 `936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88`). The script refuses any other TLC version, because a different TLC can report a different path.
+Requirements: Python 3.14, a Java runtime, and `tla2tools.jar` from TLA+ v1.7.4 (`https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar`, SHA-256 `936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88`).
 
 From the repository root:
 
@@ -62,7 +62,7 @@ From the repository root:
 python -B skills/verify-validation-output/scripts/check.py --mutants --java JAVA --tla2tools TLA2TOOLS_JAR
 ```
 
-`--java` and `--tla2tools` fall back to the `JAVA` and `TLA2TOOLS` environment variables. It takes about 8 seconds. Exit 0 means every result matched `EXPECTED` in `scripts/check.py`; 1 means a mismatch; 2 means TLC could not run.
+It takes about 8 seconds.
 
 Each output line is JSON, one per configuration in `model/`. Every configuration starts with outputs declared or not, and every rule holds in each at the sync commit:
 
@@ -83,7 +83,7 @@ A `match: false` line or a mutant with `caught: false` needs a decision:
 
 1. **A real bug.** Replay the path against the real code. `ValidatorOutputTest` in `tests/test_dirty.py` drives the task checkout with a validator that writes `cache/m.pyc`; `test_a_gated_child_declares_its_validator_output_after_the_parent_refuses_it` in `tests/test_required_checks.py` drives a gated child into its parent. Call `finish()` once per `Start`, and for `Recover` delete what the refusal names or call `update_validation(..., outputs=[...])` with the same argv. If the replay reaches the end state, it is a bug. File it as an Issue with the path and the replay, and add the rule to `EXPECTED` with the Issue number. Do not weaken a rule or the model to make it pass.
 2. **A modeling error.** If the replay cannot reach the end state, the model allows a step the code does not have. Find the action that differs from the code and fix it against the Coverage table.
-3. **A mutant that is no longer caught.** Either the model lost the check that the mutant removes, or `MUTANTS` in `scripts/check.py` no longer matches the model text, which the script reports as `model text not found once`.
+3. **A mutant that is no longer caught.** Either the model lost the check that the mutant removes, or `MUTANTS` in `scripts/check.py` no longer matches the model text.
 
 ## Change the model with the code
 

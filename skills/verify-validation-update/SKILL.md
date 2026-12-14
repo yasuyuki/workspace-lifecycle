@@ -47,7 +47,7 @@ Sync commit: the last commit that changed this skill folder, as `sync` above fin
 
 ## Run
 
-Requirements: Python 3.14, a Java runtime, and `tla2tools.jar` from TLA+ v1.7.4 (`https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar`, SHA-256 `936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88`). The script refuses any other TLC version, because a different TLC can report a different path.
+Requirements: Python 3.14, a Java runtime, and `tla2tools.jar` from TLA+ v1.7.4 (`https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar`, SHA-256 `936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88`).
 
 From the repository root:
 
@@ -55,7 +55,7 @@ From the repository root:
 python -B skills/verify-validation-update/scripts/check.py --mutants --java JAVA --tla2tools TLA2TOOLS_JAR
 ```
 
-`--java` and `--tla2tools` fall back to the `JAVA` and `TLA2TOOLS` environment variables. It takes about 6 seconds. Exit 0 means every result matched; 1 means a mismatch; 2 means TLC could not run.
+It takes about 6 seconds.
 
 Each output line is JSON. The script checks three configurations in `model/`, a plan with a restore entry (`with-restore`), one with only commit entries (`commit-only`) and an empty plan (`empty-plan`); both rules hold in each. `FinishCompletes` is checked under the fairness in `Spec`: the finish steps are weakly fair, and `UpdateValidation` and `UpdatePreflight`, each enabled only when it would succeed, are strongly fair. A temporal violation is reported as `FinishCompletes`.
 
@@ -71,7 +71,7 @@ A `match: false` line or a mutant with `caught: false` needs a decision:
 
 1. **A real bug.** Replay the path against the real code with the fixtures of `tests/test_validation_update.py` or `tests/test_preflight_update.py`: patch the function an action names to raise where the path has `Kill`, call `finish()`, `update_validation()` or `update_preflight()` again for each later step, and compare the saved state with the rule. If the replay reaches the end state, it is a bug. File it as an Issue with the path and the replay. Do not weaken the rule or the model to make it pass.
 2. **A modeling error.** If the replay cannot reach the end state, the model allows a step the code does not have. Find the action that differs from the code and fix it against the Coverage table.
-3. **A mutant that is no longer caught.** Either the model lost the check that the mutant removes, or `MUTANTS` in `scripts/check.py` no longer matches the model text, which the script reports as `model text not found once`.
+3. **A mutant that is no longer caught.** Either the model lost the check that the mutant removes, or `MUTANTS` in `scripts/check.py` no longer matches the model text.
 
 ## Change the model with the code
 
